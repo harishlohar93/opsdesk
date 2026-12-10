@@ -28,3 +28,26 @@ Explain 1NF, 2NF and 3NF.
 ## 6. Design Decisions
 Explain why we separated Users,
 Tickets, Teams and Comments.
+
+## 7. Team Members
+
+Team membership will use a Many-to-Many
+relationship between Users and Teams through
+an explicit TeamMember model.
+
+Additional fields:
+- role
+- joined_at
+
+This allows us to store membership-specific
+information while using Django ORM relationships.
+
+## 8. Ticket Comments Indexing
+
+A composite database index will be created
+on (ticket, created_at).
+
+Purpose:
+- Efficiently retrieve comments for a ticket.
+- Support chronological comment ordering.
+- Improve performance as comment volume grows.
