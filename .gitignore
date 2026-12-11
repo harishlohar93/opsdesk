@@ -1,6 +1,22 @@
-venv/
+# Python
 __pycache__/
 *.py[cod]
-.env
-.DS_Store
+
+# Virtual environment
+.venv/
+venv/
+
+# Django
+*.log
 db.sqlite3
+
+# Environment variables
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
