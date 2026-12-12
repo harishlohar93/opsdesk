@@ -54,8 +54,8 @@ class TicketSerializer(serializers.ModelSerializer):
     
     def validate(self, attrs):
 
-        priority = attrs.get("priority")
-        description = attrs.get("description", "")
+        priority = attrs.get("priority",getattr(self.instance, "priority", Ticket.Priority.MEDIUM))
+        description = attrs.get("description",getattr(self.instance, "description", ""))
 
         if priority == "CRITICAL" and len(description) < 50:
             raise serializers.ValidationError({

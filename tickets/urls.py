@@ -1,11 +1,19 @@
 from django.urls import path
 from .views import health_check
-from .views import TicketListCreateAPIView
+from rest_framework.routers import DefaultRouter
+from .views import TicketViewSet
+
 
 urlpatterns = [
     path("health/", health_check, name="health-check"),
-    path(
-    "tickets/",
-    TicketListCreateAPIView.as_view(),
-    name="ticket-list-create"),
 ]
+
+router = DefaultRouter()
+
+router.register(
+    r"tickets",
+    TicketViewSet,
+    basename="ticket"
+)
+
+urlpatterns += router.urls
