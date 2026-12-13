@@ -6,6 +6,8 @@ from .serializers import TicketSerializer
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.db.models import Count, Q
+from accounts.models import User
+from .permissions import TicketAccessPermission
 
 # Create your views here.
 def health_check(request):
@@ -22,7 +24,7 @@ class TicketViewSet(viewsets.ModelViewSet):
 
     serializer_class = TicketSerializer
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [TicketAccessPermission]
 
     http_method_names = [
         "get",
@@ -34,9 +36,30 @@ class TicketViewSet(viewsets.ModelViewSet):
     ]
 
     def get_queryset(self):
-        return Ticket.objects.filter(
-            created_by=self.request.user
-        )
+
+        user = self.request.user
+
+        if not user.is_authenticated:
+            return Ticket.objects.none()
+
+        if user.role == User.Role.ADMIN:
+
+            return Ticket.objects.all()
+
+        if user.role == User.Role.AGENT:
+
+            return Ticket.objects.filter(
+                Q(created_by=user)
+                | Q(assigned_to=user)
+            )
+
+        if user.role == User.Role.CUSTOMER:
+
+            return Ticket.objects.filter(
+                created_by=user
+            )
+
+        return Ticket.objects.none()
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
