@@ -1,0 +1,87 @@
+.app {
+  max-width: 1000px;
+  margin: auto;
+  padding: 30px 20px;
+}
+
+.login-container {
+  max-width: 400px;
+  margin: 80px auto;
+  padding: 30px;
+  background: #1e293b;
+  border-radius: 12px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+input,
+textarea,
+select {
+  padding: 12px;
+  background: #0f172a;
+  color: white;
+  border: 1px solid #475569;
+  border-radius: 6px;
+}
+
+textarea {
+  min-height: 100px;
+}
+
+button {
+  padding: 12px 20px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.stats div,
+.ticket,
+section {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.stats div {
+  flex: 1;
+  min-width: 120px;
+}
+
+section {
+  margin-bottom: 20px;
+}
+
+.ticket {
+  background: #0f172a;
+  margin-top: 12px;
+  border: 1px solid #334155;
+}
+
+.error {
+  color: #f87171;
+}

@@ -9,6 +9,25 @@ from django.db.models import Count, Q
 from accounts.models import User
 from .permissions import TicketAccessPermission
 
+
+from rest_framework import status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
+from .serializers import (
+    TicketSerializer,
+    TicketAssignmentSerializer,
+    TicketStatusSerializer
+)
+
+from .services import (
+    assign_ticket,
+    update_ticket_status,
+    InvalidTicketAssignment,
+    InvalidStatusTransition,
+    TicketPermissionDenied
+)
+
 # Create your views here.
 def health_check(request):
     return JsonResponse({
@@ -94,3 +113,92 @@ class TicketViewSet(viewsets.ModelViewSet):
         )
 
         return Response(data)
+    
+    @action(detail=True, methods=["post"])
+    def assign(self, request, pk=None):
+
+        ticket = self.get_object()
+
+        serializer = TicketAssignmentSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            updated_ticket = assign_ticket(
+                ticket_id=ticket.id,
+                agent_id=serializer.validated_data["agent_id"],
+                team_id=serializer.validated_data["team_id"],
+                user=request.user
+            )
+
+        except TicketPermissionDenied as exc:
+            return Response(
+                {"detail": str(exc)},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        except InvalidTicketAssignment as exc:
+            return Response(
+                {"detail": str(exc)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        return Response(
+            TicketSerializer(updated_ticket).data,
+            status=status.HTTP_200_OK
+        )
+        
+
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="change-status"
+    )
+    def change_status(self, request, pk=None):
+
+        ticket = self.get_object()
+
+        serializer = TicketStatusSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            updated_ticket = update_ticket_status(
+                ticket_id=ticket.id,
+                new_status=serializer.validated_data["status"],
+                user=request.user
+            )
+
+        except TicketPermissionDenied as exc:
+            return Response(
+                {"detail": str(exc)},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        except InvalidStatusTransition as exc:
+            return Response(
+                {"detail": str(exc)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        return Response(
+            TicketSerializer(updated_ticket).data,
+            status=status.HTTP_200_OK
+        )
+        
+    def perform_update(self, serializer):
+
+        instance = serializer.instance
+
+        fields = list(serializer.validated_data.keys())
+
+        for field, value in serializer.validated_data.items():
+            setattr(instance, field, value)
+
+        instance.save(
+            update_fields=[*fields, "updated_at"]
+        )

@@ -66,3 +66,16 @@ class TicketSerializer(serializers.ModelSerializer):
             })
 
         return attrs
+    
+class TicketAssignmentSerializer(serializers.Serializer):
+
+    agent_id = serializers.IntegerField(min_value=1)
+
+    team_id = serializers.IntegerField(min_value=1)
+
+
+class TicketStatusSerializer(serializers.Serializer):
+
+    status = serializers.ChoiceField(
+        choices=Ticket.Status.choices
+    )    

@@ -8,40 +8,45 @@ from accounts.models import User
 
 class TicketAccessPermission(BasePermission):
 
-    message = "You do not have permission to access this ticket."
-
     def has_permission(self, request, view):
-
-        return (
-            request.user.is_authenticated
-            and request.user.role in User.Role.values
-        )
-
-    def has_object_permission(self, request, view, obj):
 
         user = request.user
 
-        # Admin can access all tickets
+        if not (
+            user.is_authenticated
+            and user.is_active
+            and user.role in User.Role.values
+        ):
+            return False
+
+        if view.action == "assign":
+            return user.role == User.Role.ADMIN
+
+        return True
+
+    def has_object_permission(
+        self, request, view, obj
+    ):
+
+        user = request.user
+
+        is_owner = obj.created_by_id == user.id
+
+        is_assigned_agent = (
+            user.role == User.Role.AGENT
+            and obj.assigned_to_id == user.id
+        )
+
         if user.role == User.Role.ADMIN:
             return True
 
-        # Read-only operations
+        if view.action == "assign":
+            return False
+
+        if view.action == "change_status":
+            return is_owner or is_assigned_agent
+
         if request.method in SAFE_METHODS:
+            return is_owner or is_assigned_agent
 
-            if user.role == User.Role.CUSTOMER:
-                return obj.created_by_id == user.id
-
-            if user.role == User.Role.AGENT:
-                return (
-                    obj.created_by_id == user.id
-                    or obj.assigned_to_id == user.id
-                )
-
-        # Customers and agents can edit their own tickets
-        if user.role in [
-            User.Role.CUSTOMER,
-            User.Role.AGENT
-        ]:
-            return obj.created_by_id == user.id
-
-        return False
+        return is_owner
