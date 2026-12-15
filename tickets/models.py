@@ -59,6 +59,17 @@ class Ticket(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
+        indexes = [
+            models.Index(
+                fields=["created_by", "status"],
+                name="ticket_owner_status_idx"
+            ),
+
+            models.Index(
+                fields=["assigned_to", "status"],
+                name="ticket_agent_status_idx"
+            ),
+        ]
     def __str__(self):
         return self.title
 

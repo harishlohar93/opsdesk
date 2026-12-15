@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Ticket
+from .models import Ticket, TicketComment
 
 
 class TicketSerializer(serializers.ModelSerializer):
@@ -79,3 +79,40 @@ class TicketStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(
         choices=Ticket.Status.choices
     )    
+    
+    
+class TicketCommentSerializer(serializers.ModelSerializer):
+
+    username = serializers.CharField(
+        source="user.username",
+        read_only=True
+    )
+
+    class Meta:
+        model = TicketComment
+
+        fields = [
+            "id",
+            "ticket",
+            "user",
+            "username",
+            "message",
+            "created_at"
+        ]
+
+        read_only_fields = [
+            "id",
+            "ticket",
+            "user",
+            "username",
+            "created_at"
+        ]
+
+    def validate_message(self, value):
+
+        if not value.strip():
+            raise serializers.ValidationError(
+                "Comment cannot be empty."
+            )
+
+        return value.strip()    

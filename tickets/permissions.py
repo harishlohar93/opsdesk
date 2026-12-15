@@ -43,7 +43,7 @@ class TicketAccessPermission(BasePermission):
         if view.action == "assign":
             return False
 
-        if view.action == "change_status":
+        if view.action in ["change_status", "comments"]:
             return is_owner or is_assigned_agent
 
         if request.method in SAFE_METHODS:

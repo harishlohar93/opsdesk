@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from django.db.models import Count, Q
 from accounts.models import User
 from .permissions import TicketAccessPermission
-
+from .serializers import TicketCommentSerializer
 
 from rest_framework import status
 from rest_framework.decorators import action
@@ -27,6 +27,8 @@ from .services import (
     InvalidStatusTransition,
     TicketPermissionDenied
 )
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import SearchFilter, OrderingFilter
 
 # Create your views here.
 def health_check(request):
@@ -202,3 +204,62 @@ class TicketViewSet(viewsets.ModelViewSet):
         instance.save(
             update_fields=[*fields, "updated_at"]
         )
+        
+
+    
+    @action(detail=True, methods=["get", "post"])
+    def comments(self, request, pk=None):
+
+        ticket = self.get_object()
+
+        if request.method == "GET":
+
+            comments = ticket.comments.select_related("user")
+
+            serializer = TicketCommentSerializer(
+                comments,
+                many=True
+            )
+
+            return Response(serializer.data)
+
+        serializer = TicketCommentSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        serializer.save(
+            ticket=ticket,
+            user=request.user
+        )
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED
+        )
+        
+    filter_backends = [
+    DjangoFilterBackend,
+    SearchFilter,
+    OrderingFilter
+    ]
+
+    filterset_fields = [
+        "status",
+        "priority",
+        "team",
+        "assigned_to"
+    ]
+
+    search_fields = [
+        "title",
+        "description"
+    ]
+
+    ordering_fields = [
+        "created_at",
+        "updated_at"
+    ]
+
+    ordering = ["-created_at"]    
