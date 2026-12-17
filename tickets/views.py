@@ -2,9 +2,6 @@ from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from django.http import JsonResponse
 from .models import Ticket
-from .serializers import TicketSerializer
-from rest_framework.decorators import action
-from rest_framework.response import Response
 from django.db.models import Count, Q
 from accounts.models import User
 from .permissions import TicketAccessPermission
@@ -29,6 +26,8 @@ from .services import (
 )
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
+from django.core.cache import cache
+from .cache_utils import get_stats_cache_key
 
 # Create your views here.
 def health_check(request):
@@ -88,33 +87,44 @@ class TicketViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=["get"])
     def stats(self, request):
 
+        cache_key = get_stats_cache_key(request.user)
+
+        # Check Redis
+        cached_stats = cache.get(cache_key)
+
+        if cached_stats is not None:
+            print("Cache HIT")
+            return Response(cached_stats)
+
+        # Query PostgreSQL
+        print("Cache MISS")
+
         queryset = self.get_queryset()
 
-        data = queryset.aggregate(
+        stats = queryset.aggregate(
             total=Count("id"),
 
             open=Count(
-                "id",
-                filter=Q(status=Ticket.Status.OPEN)
+                "id", filter=Q(status="OPEN")
             ),
 
             in_progress=Count(
-                "id",
-                filter=Q(status=Ticket.Status.IN_PROGRESS)
+                "id", filter=Q(status="IN_PROGRESS")
             ),
 
             resolved=Count(
-                "id",
-                filter=Q(status=Ticket.Status.RESOLVED)
+                "id", filter=Q(status="RESOLVED")
             ),
 
             closed=Count(
-                "id",
-                filter=Q(status=Ticket.Status.CLOSED)
-            )
+                "id", filter=Q(status="CLOSED")
+            ),
         )
 
-        return Response(data)
+        # Store the result in Redis
+        cache.set(cache_key, stats, timeout=60)
+
+        return Response(stats)
     
     @action(detail=True, methods=["post"])
     def assign(self, request, pk=None):

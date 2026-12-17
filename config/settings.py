@@ -33,11 +33,11 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     "rest_framework",
-    "tickets",
     'accounts',
     "teams",
     "rest_framework_simplejwt.token_blacklist",
     "django_filters",
+    "tickets.apps.TicketsConfig",
 ]
 
 MIDDLEWARE = [
@@ -158,3 +158,12 @@ MAILERS = {
 }
 
 AUTH_USER_MODEL = "accounts.User"
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": os.environ["REDIS_URL"],
+        "TIMEOUT": 60,
+        "KEY_PREFIX": "opsdesk",
+    }
+}
