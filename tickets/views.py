@@ -38,7 +38,8 @@ def health_check(request):
         
     })
 
-
+from django.db import transaction
+from .tasks import send_ticket_created_email
 
 class TicketViewSet(viewsets.ModelViewSet):
 
@@ -82,7 +83,14 @@ class TicketViewSet(viewsets.ModelViewSet):
         return Ticket.objects.none()
 
     def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
+
+        ticket = serializer.save(
+            created_by=self.request.user
+        )
+
+        transaction.on_commit(
+            lambda: send_ticket_created_email.delay(ticket.id)
+        )
         
     @action(detail=False, methods=["get"])
     def stats(self, request):

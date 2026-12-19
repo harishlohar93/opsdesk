@@ -148,14 +148,7 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -167,3 +160,32 @@ CACHES = {
         "KEY_PREFIX": "opsdesk",
     }
 }
+
+# Celery configuration
+
+CELERY_BROKER_URL = os.environ["CELERY_BROKER_URL"]
+
+CELERY_RESULT_BACKEND = os.environ["CELERY_RESULT_BACKEND"]
+
+CELERY_ACCEPT_CONTENT = ["json"]
+
+CELERY_TASK_SERIALIZER = "json"
+
+CELERY_RESULT_SERIALIZER = "json"
+
+CELERY_TIMEZONE = "Asia/Kolkata"
+
+CELERY_TASK_TRACK_STARTED = True
+
+CELERY_RESULT_EXPIRES = 3600
+
+
+# Email configuration
+
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+    }
+}
+
+DEFAULT_FROM_EMAIL = "notifications@opsdesk.local"

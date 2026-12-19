@@ -2,6 +2,7 @@ from .models import Ticket
 from django.db import transaction
 from accounts.models import User
 from teams.models import Team, TeamMember
+from .tasks import send_ticket_assigned_email, send_ticket_status_email
 
 class TicketPermissionDenied(Exception):
     pass
@@ -47,10 +48,20 @@ def update_ticket_status(ticket_id, new_status, user):
         new_status
     )
 
+    old_status = ticket.status
+
     ticket.status = new_status
 
     ticket.save(
         update_fields=["status", "updated_at"]
+    )
+
+    transaction.on_commit(
+        lambda: send_ticket_status_email.delay(
+            ticket.id,
+            old_status,
+            new_status
+        )
     )
 
     return ticket
@@ -157,6 +168,12 @@ def assign_ticket(ticket_id, agent_id, team_id, user):
             "team",
             "updated_at"
         ]
+    )
+    transaction.on_commit(
+        lambda: send_ticket_assigned_email.delay(
+            ticket.id,
+            agent.id
+        )
     )
 
     return ticket        
