@@ -29,6 +29,8 @@ from rest_framework.filters import SearchFilter, OrderingFilter
 from django.core.cache import cache
 from .cache_utils import get_stats_cache_key
 
+from .notifications import send_user_notification
+
 # Create your views here.
 def health_check(request):
     return JsonResponse({
@@ -89,7 +91,22 @@ class TicketViewSet(viewsets.ModelViewSet):
         )
 
         transaction.on_commit(
-            lambda: send_ticket_created_email.delay(ticket.id)
+            lambda: send_user_notification(
+                ticket.created_by_id,
+                {
+                    "type": "ticket_created",
+                    "ticket_id": ticket.id,
+                    "message": (
+                        f"Ticket #{ticket.id} created successfully."
+                    )
+                }
+            )
+        )
+
+        transaction.on_commit(
+            lambda: send_ticket_created_email.delay(
+                ticket.id
+            )
         )
         
     @action(detail=False, methods=["get"])

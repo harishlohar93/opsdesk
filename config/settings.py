@@ -26,6 +26,7 @@ ALLOWED_HOSTS = [
 # Application definition
 
 INSTALLED_APPS = [
+    "daphne",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -38,6 +39,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt.token_blacklist",
     "django_filters",
     "tickets.apps.TicketsConfig",
+    "channels",
 ]
 
 MIDDLEWARE = [
@@ -69,6 +71,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
+ASGI_APPLICATION = "config.asgi.application"
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
@@ -189,3 +192,21 @@ MAILERS = {
 }
 
 DEFAULT_FROM_EMAIL = "notifications@opsdesk.local"
+
+
+# Django Channels configuration
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [
+                {
+                    "address": os.environ["CHANNEL_LAYER_URL"],
+                    "socket_timeout": None,
+                    "socket_connect_timeout": 5,
+                }
+            ],
+        },
+    },
+}

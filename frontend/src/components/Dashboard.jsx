@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-
+import { connectWebSocket } from "../services/websocket";
 import {
   getTickets,
   getStats,
@@ -16,6 +16,9 @@ function Dashboard({ accessToken, onLogout }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("MEDIUM");
+  const [notifications, setNotifications] = useState([]);
+
+  const [socketConnected, setSocketConnected] = useState(false);
 
   async function loadDashboard() {
     setError("");
@@ -39,6 +42,38 @@ function Dashboard({ accessToken, onLogout }) {
   useEffect(() => {
     loadDashboard();
   }, [accessToken]);
+
+  useEffect(() => {
+
+    if (!accessToken) return;
+
+    const socket = connectWebSocket(
+        accessToken,
+
+        (notification) => {
+
+            setNotifications((previous) => [
+                notification,
+                ...previous
+            ].slice(0, 10));
+
+            loadDashboard();
+
+        },
+
+        setSocketConnected
+    );
+
+    return () => {
+        socket.onopen = null;
+        socket.onmessage = null;
+        socket.onclose = null;
+        socket.onerror = null;
+        socket.close();
+        setSocketConnected(false);
+    };
+
+}, [accessToken]);
 
   async function handleCreateTicket(event) {
     event.preventDefault();
@@ -87,6 +122,46 @@ function Dashboard({ accessToken, onLogout }) {
         <div>Resolved: {stats.resolved ?? 0}</div>
         <div>Closed: {stats.closed ?? 0}</div>
       </div>
+
+      <section
+        style={{
+            padding: "15px",
+            border: "1px solid #ccc",
+            borderRadius: "8px",
+            marginBottom: "20px"
+        }}
+    >
+        <h2>Live Notifications</h2>
+
+        <p style={{
+            color: socketConnected ? "green" : "red"
+        }}>
+            {socketConnected
+                ? "● Connected"
+                : "● Disconnected"}
+        </p>
+
+        {notifications.length === 0 ? (
+            <p>No new notifications</p>
+        ) : (
+            notifications.map((notification, index) => (
+                <div
+                    key={index}
+                    style={{
+                        padding: "10px",
+                        borderBottom: "1px solid #ddd"
+                    }}
+                >
+                    🔔 {notification.message}
+                </div>
+            ))
+        )}
+
+        <button onClick={() => setNotifications([])}>
+            Clear Notifications
+        </button>
+
+      </section>
 
       <section>
         <h2>Create Ticket</h2>

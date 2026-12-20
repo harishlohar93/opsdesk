@@ -3,7 +3,7 @@ from django.db import transaction
 from accounts.models import User
 from teams.models import Team, TeamMember
 from .tasks import send_ticket_assigned_email, send_ticket_status_email
-
+from .notifications import send_user_notification
 class TicketPermissionDenied(Exception):
     pass
 
@@ -54,6 +54,21 @@ def update_ticket_status(ticket_id, new_status, user):
 
     ticket.save(
         update_fields=["status", "updated_at"]
+    )
+    transaction.on_commit(
+        lambda: send_user_notification(
+            ticket.created_by_id,
+            {
+                "type": "ticket_status_updated",
+                "ticket_id": ticket.id,
+                "old_status": old_status,
+                "new_status": new_status,
+                "message": (
+                    f"Ticket #{ticket.id} status changed "
+                    f"from {old_status} to {new_status}."
+                )
+            }
+        )
     )
 
     transaction.on_commit(
@@ -168,6 +183,19 @@ def assign_ticket(ticket_id, agent_id, team_id, user):
             "team",
             "updated_at"
         ]
+    )
+    
+    transaction.on_commit(
+        lambda: send_user_notification(
+            agent.id,
+            {
+                "type": "ticket_assigned",
+                "ticket_id": ticket.id,
+                "message": (
+                    f"Ticket #{ticket.id} has been assigned to you."
+                )
+            }
+        )
     )
     transaction.on_commit(
         lambda: send_ticket_assigned_email.delay(
