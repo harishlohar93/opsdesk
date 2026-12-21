@@ -1,0 +1,16 @@
+[run]
+source =
+    accounts
+    tickets
+    teams
+
+branch = True
+
+omit =
+    */migrations/*
+    */tests/*
+    */admin.py
+    */apps.py
+
+[report]
+show_missing = True

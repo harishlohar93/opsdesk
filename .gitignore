@@ -25,3 +25,11 @@ db.sqlite3
 # React frontend
 node_modules/
 dist/
+
+
+# Testing and coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.pytest_cache/
