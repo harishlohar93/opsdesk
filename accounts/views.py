@@ -7,13 +7,20 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 
 from .serializers import LogoutSerializer
+from rest_framework_simplejwt.views import TokenObtainPairView
+
+
+class LoginAPIView(TokenObtainPairView):
+    throttle_scope = "login"
 
 
 class RegisterAPIView(generics.CreateAPIView):
-
+    
     serializer_class = RegisterSerializer
 
     permission_classes = [AllowAny]
+    
+    throttle_scope = "register"
     
 class LogoutAPIView(APIView):
 

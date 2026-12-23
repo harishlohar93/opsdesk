@@ -116,6 +116,19 @@ REST_FRAMEWORK = {
     "rest_framework.pagination.PageNumberPagination",
 
     "PAGE_SIZE": 10,
+    
+    "DEFAULT_THROTTLE_CLASSES": [
+    "rest_framework.throttling.AnonRateThrottle",
+    "rest_framework.throttling.UserRateThrottle",
+    "rest_framework.throttling.ScopedRateThrottle",
+    ],
+
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "60/min",
+        "user": "120/min",
+        "login": "5/min",
+        "register": "5/min",
+    },
 }
 
 SIMPLE_JWT = {
@@ -210,3 +223,10 @@ CHANNEL_LAYERS = {
         },
     },
 }
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+
+    SESSION_COOKIE_SECURE = True
+
+    CSRF_COOKIE_SECURE = True

@@ -15,7 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
-
+from accounts.views import LoginAPIView
 from django.contrib import admin
 from django.urls import include, path
 from rest_framework_simplejwt.views import (
@@ -30,7 +30,7 @@ urlpatterns = [
     path("api-auth/",include("rest_framework.urls")),
     path(
     "api/auth/token/",
-    TokenObtainPairView.as_view(),
+    LoginAPIView.as_view(),
     name="token_obtain_pair"
     ),
 
