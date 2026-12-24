@@ -16,6 +16,9 @@ from .serializers import (
     TicketAssignmentSerializer,
     TicketStatusSerializer
 )
+import logging
+
+logger = logging.getLogger(__name__)
 
 from .services import (
     assign_ticket,
@@ -118,11 +121,14 @@ class TicketViewSet(viewsets.ModelViewSet):
         cached_stats = cache.get(cache_key)
 
         if cached_stats is not None:
-            print("Cache HIT")
+            logger.debug(
+            "Ticket stats cache HIT for user_id=%s",
+            request.user.id
+            )
             return Response(cached_stats)
 
         # Query PostgreSQL
-        print("Cache MISS")
+        logger.debug("Ticket stats cache MISS for user_id=%s", request.user.id)
 
         queryset = self.get_queryset()
 
@@ -240,6 +246,11 @@ class TicketViewSet(viewsets.ModelViewSet):
             update_fields=[*fields, "updated_at"]
         )
         
+        logger.info(
+            "Ticket updated: ticket_id=%s, user_id=%s",
+            instance.id,
+            self.request.user.id
+        )
 
     
     @action(detail=True, methods=["get", "post"])

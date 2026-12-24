@@ -4,6 +4,11 @@ from accounts.models import User
 from teams.models import Team, TeamMember
 from .tasks import send_ticket_assigned_email, send_ticket_status_email
 from .notifications import send_user_notification
+
+import logging
+
+logger = logging.getLogger(__name__)
+
 class TicketPermissionDenied(Exception):
     pass
 
@@ -54,6 +59,15 @@ def update_ticket_status(ticket_id, new_status, user):
 
     ticket.save(
         update_fields=["status", "updated_at"]
+    )
+    
+    transaction.on_commit(
+        lambda: logger.info(
+            "Ticket status updated: ticket_id=%s, %s -> %s",
+            ticket.id,
+            old_status,
+            new_status
+        )
     )
     transaction.on_commit(
         lambda: send_user_notification(
@@ -183,6 +197,13 @@ def assign_ticket(ticket_id, agent_id, team_id, user):
             "team",
             "updated_at"
         ]
+    )   
+    transaction.on_commit(
+        lambda: logger.info(
+            "Ticket assigned: ticket_id=%s, agent_id=%s",
+            ticket.id,
+            agent.id
+        )
     )
     
     transaction.on_commit(
