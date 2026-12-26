@@ -86,3 +86,132 @@ export function logout(accessToken, refreshToken) {
     }),
   });
 }
+
+export async function getCurrentUser(accessToken) {
+    const response = await fetch("/api/auth/me/", {
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+        },
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch user profile");
+    }
+
+    return response.json();
+}
+
+export async function assignTicket(
+    accessToken, ticketId, agentId, teamId
+) {
+    const response = await fetch(
+        `/api/tickets/${ticketId}/assign/`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({
+                agent_id: Number(agentId),
+                team_id: Number(teamId),
+            }),
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(JSON.stringify(data));
+    }
+
+    return data;
+}
+
+
+export async function updateTicketStatus(
+    accessToken, ticketId, newStatus
+) {
+    const response = await fetch(
+        `/api/tickets/${ticketId}/change-status/`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({
+                status: newStatus,
+            }),
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(JSON.stringify(data));
+    }
+
+    return data;
+}
+
+export async function getAssignmentOptions(accessToken) {
+    const response = await fetch(
+        "/api/auth/assignment-options/",
+        {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+            },
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch assignment options");
+    }
+
+    return response.json();
+}
+
+export async function getComments(accessToken, ticketId) {
+    const response = await fetch(
+        `/api/tickets/${ticketId}/comments/`,
+        {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+            },
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(JSON.stringify(data));
+    }
+
+    return data;
+}
+
+
+export async function addComment(
+    accessToken, ticketId, message
+) {
+    const response = await fetch(
+        `/api/tickets/${ticketId}/comments/`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ message }),
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(JSON.stringify(data));
+    }
+
+    return data;
+}

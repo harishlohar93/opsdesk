@@ -112,3 +112,19 @@ class LogoutSerializer(serializers.Serializer):
             raise serializers.ValidationError({
                 "refresh": "Invalid or already revoked token."
             })        
+            
+class CurrentUserSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+
+        fields = [
+            "id",
+            "username",
+            "email",
+            "first_name",
+            "last_name",
+            "role",
+        ]
+
+        read_only_fields = fields            
