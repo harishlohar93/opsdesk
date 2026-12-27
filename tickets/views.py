@@ -233,23 +233,59 @@ class TicketViewSet(viewsets.ModelViewSet):
             status=status.HTTP_200_OK
         )
         
-    def perform_update(self, serializer):
+    def perform_create(self, serializer):
 
-        instance = serializer.instance
-
-        fields = list(serializer.validated_data.keys())
-
-        for field, value in serializer.validated_data.items():
-            setattr(instance, field, value)
-
-        instance.save(
-            update_fields=[*fields, "updated_at"]
+        ticket = serializer.save(
+            created_by=self.request.user
         )
-        
+
+        def notify_ticket_created():
+
+            # Notify the customer
+            send_user_notification(
+                ticket.created_by_id,
+                {
+                    "type": "ticket_created",
+                    "ticket_id": ticket.id,
+                    "message": (
+                        f"Ticket #{ticket.id} created successfully."
+                    )
+                }
+            )
+
+            # Retrieve all active admins
+            admin_ids = User.objects.filter(
+                role=User.Role.ADMIN,
+                is_active=True
+            ).exclude(
+                id=ticket.created_by_id
+            ).values_list("id", flat=True)
+
+            # Notify all active admins
+            for admin_id in admin_ids:
+                send_user_notification(
+                    admin_id,
+                    {
+                        "type": "ticket_created",
+                        "ticket_id": ticket.id,
+                        "message": (
+                            f"New ticket #{ticket.id}: {ticket.title}"
+                        )
+                    }
+                )
+
+        transaction.on_commit(notify_ticket_created)
+
+        transaction.on_commit(
+            lambda: send_ticket_created_email.delay(
+                ticket.id
+            )
+        )
+
         logger.info(
-            "Ticket updated: ticket_id=%s, user_id=%s",
-            instance.id,
-            self.request.user.id
+            "Ticket created: ticket_id=%s, user_id=%s",
+            ticket.id,
+            ticket.created_by_id
         )
 
     

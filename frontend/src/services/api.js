@@ -40,8 +40,25 @@ export function login(username, password) {
   });
 }
 
-export function getTickets(accessToken) {
-  return request("/tickets/", {
+export function getTickets(
+  accessToken,
+  page = 1,
+  search = "",
+  status = "ALL"
+) {
+  const params = new URLSearchParams();
+
+  params.set("page", page);
+
+  if (search.trim()) {
+    params.set("search", search.trim());
+  }
+
+  if (status !== "ALL") {
+    params.set("status", status);
+  }
+
+  return request(`/tickets/?${params.toString()}`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
@@ -214,4 +231,12 @@ export async function addComment(
     }
 
     return data;
+}
+
+
+export function register(userData) {
+  return request("/auth/register/", {
+    method: "POST",
+    body: JSON.stringify(userData),
+  });
 }
