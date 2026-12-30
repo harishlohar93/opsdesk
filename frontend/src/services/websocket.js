@@ -9,15 +9,15 @@ export function connectWebSocket(
             ? "wss:"
             : "ws:";
 
-    const url =
-        `${protocol}//${window.location.host}` +
-        `/ws/notifications/?token=` +
-        encodeURIComponent(accessToken);
+    const baseUrl =
+        import.meta.env.VITE_WS_URL ||
+        `${protocol}//${window.location.host}`;
 
-    const socket = new WebSocket(url);
+    const socket = new WebSocket(
+        `${baseUrl}/ws/notifications/?token=${encodeURIComponent(accessToken)}`
+    );
 
     socket.onopen = () => {
-        console.log("WebSocket connected");
         onConnectionChange(true);
     };
 
