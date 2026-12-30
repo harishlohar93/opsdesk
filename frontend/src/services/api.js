@@ -105,7 +105,7 @@ export function logout(accessToken, refreshToken) {
 }
 
 export async function getCurrentUser(accessToken) {
-    const response = await fetch("/api/auth/me/", {
+    const response = await fetch(`${BASE_URL}/auth/me/`, {
         headers: {
             Authorization: `Bearer ${accessToken}`,
         },
@@ -122,7 +122,7 @@ export async function assignTicket(
     accessToken, ticketId, agentId, teamId
 ) {
     const response = await fetch(
-        `/api/tickets/${ticketId}/assign/`,
+        `${BASE_URL}/tickets/${ticketId}/assign/`,
         {
             method: "POST",
             headers: {
@@ -150,7 +150,7 @@ export async function updateTicketStatus(
     accessToken, ticketId, newStatus
 ) {
     const response = await fetch(
-        `/api/tickets/${ticketId}/change-status/`,
+        `${BASE_URL}/tickets/${ticketId}/change-status/`,
         {
             method: "POST",
             headers: {
@@ -174,7 +174,7 @@ export async function updateTicketStatus(
 
 export async function getAssignmentOptions(accessToken) {
     const response = await fetch(
-        "/api/auth/assignment-options/",
+        `${BASE_URL}/auth/assignment-options/`,
         {
             headers: {
                 Authorization: `Bearer ${accessToken}`,
@@ -191,7 +191,7 @@ export async function getAssignmentOptions(accessToken) {
 
 export async function getComments(accessToken, ticketId) {
     const response = await fetch(
-        `/api/tickets/${ticketId}/comments/`,
+        `${BASE_URL}/tickets/${ticketId}/comments/`,
         {
             headers: {
                 Authorization: `Bearer ${accessToken}`,
@@ -213,7 +213,7 @@ export async function addComment(
     accessToken, ticketId, message
 ) {
     const response = await fetch(
-        `/api/tickets/${ticketId}/comments/`,
+        `${BASE_URL}/tickets/${ticketId}/comments/`,
         {
             method: "POST",
             headers: {
