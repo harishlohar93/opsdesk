@@ -697,7 +697,7 @@ function Dashboard({ accessToken, onLogout }) {
           </div>
 
           <p className="mt-1 text-xs text-slate-500">
-            WebSocket notifications
+            Web live notifications
           </p>
 
         </div>
